@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>누구나 쉽게, 모두를 위한 키오스크</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#1261a0;--green:#16a46a;--yellow:#ffc928;--red:#ef476f;--ink:#111}
+body{margin:0;background:#eef2f5;color:var(--ink);font-family:Arial,"Noto Sans KR",sans-serif}
+.kiosk{width:min(1180px,96vw);margin:22px auto;background:#fff;border:4px solid #111;border-radius:24px;overflow:hidden;box-shadow:0 8px 25px #0002}
+.top{background:#111;color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{margin:0;font-size:30px}.top p{margin:4px 0 0;font-size:16px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:800;border:3px solid #111;border-radius:13px;padding:13px 17px;background:#fff;color:#111;cursor:pointer}
+button:focus{outline:5px solid #ffb703;outline-offset:2px}
+.controls button{border-color:#fff;background:#111;color:#fff}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;padding:22px}
+.device{border:3px solid #222;border-radius:20px;padding:18px;background:#f8fafc}
+.screen{border:5px solid #111;border-radius:18px;background:#fff;overflow:hidden}
+.status{padding:10px 15px;border-bottom:2px solid #ddd;font-size:15px;display:flex;justify-content:space-between}
+.screen-main{padding:18px}.screen-main h2{font-size:30px;margin:0 0 7px}.screen-main>p{font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.menuBtn{min-height:100px;border:0;border-radius:14px;color:#111;font-size:24px}
+.menuBtn:nth-child(1){background:#ffd75a}.menuBtn:nth-child(2){background:#48d5a0}
+.menuBtn:nth-child(3){background:#ffad57}.menuBtn:nth-child(4){background:#4b8ff7;color:#fff}
+.screen-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:15px}
+.screen-tools button{padding:10px 5px;font-size:14px}
+.bottom-info{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.height{border:3px solid #222;border-radius:16px;padding:14px;background:#fff}
+.height h3{margin:0 0 8px;font-size:22px}
+.range{width:100%}
+.height-value{font-size:26px;font-weight:900;text-align:center;margin:8px}
+.wide-space{margin-top:14px;border:3px dashed #1261a0;border-radius:15px;padding:16px;background:#e9f5ff;font-size:18px}
+.wide-space strong{font-size:22px}
+.info h2{font-size:29px;margin:0 0 14px}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.feature{border:3px solid #ddd;border-radius:15px;padding:15px;min-height:125px}
+.feature .icon{font-size:32px}.feature h3{margin:5px 0;font-size:21px}.feature p{margin:0;font-size:16px;line-height:1.4}
+.preview{margin-top:16px;border:3px solid #ddd;border-radius:15px;padding:15px}
+.preview h3{margin:0 0 10px;font-size:22px}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.action-row button{flex:1;min-width:150px}.staff{background:#ef476f;color:#fff;border-color:#ef476f}.cart{background:#16834b;color:#fff;border-color:#16834b}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.modalbox{background:#fff;border:4px solid #111;border-radius:20px;max-width:600px;width:100%;padding:28px;text-align:center}
+.modalbox h2{font-size:31px;margin:0 0 15px}.modalbox p{font-size:21px;line-height:1.55}
+.modalbox button{margin-top:10px}
+.large .screen-main h2{font-size:37px}.large .screen-main>p{font-size:24px}
+.large .menuBtn{font-size:30px;min-height:125px}.large .screen-tools button{font-size:17px}
+.highcontrast{filter:contrast(1.35)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.kiosk{width:100%;margin:0;border-radius:0}.top{flex-direction:column;align-items:flex-start}.grid,.features{grid-template-columns:1fr}.screen-tools{grid-template-columns:1fr 1fr}.layout{padding:12px}}
+</style>
+</head>
+<body>
+<div class="kiosk" id="kiosk">
+<header class="top">
+  <div><h1>누구나 쉽게, 모두를 위한 키오스크</h1><p>배리어프리 주문 시스템</p></div>
+  <div class="controls">
+    <button onclick="toggleLarge()">A 글자 크게</button>
+    <button onclick="toggleContrast()">◐ 고대비</button>
+    <button onclick="speak('원하시는 메뉴를 선택해주세요.')">🔊 음성 안내</button>
+  </div>
+</header>
+
+<div class="layout">
+<section class="device">
+  <div class="screen">
+    <div class="status"><span>2025. 09. 22 (월)</span><span>오후 2:30　♿</span></div>
+    <div class="screen-main">
+      <h2 id="greeting">안녕하세요!</h2>
+      <p id="instruction">원하시는 메뉴를 선택해주세요.</p>
+      <div class="grid">
+        <button class="menuBtn" onclick="openMenu('햄버거')">🍔<br>햄버거</button>
+        <button class="menuBtn" onclick="openMenu('음료')">🥤<br>음료</button>
+        <button class="menuBtn" onclick="openMenu('사이드')">🍟<br>사이드</button>
+        <button class="menuBtn" onclick="openMenu('추천 메뉴')">★<br>추천 메뉴</button>
+      </div>
+      <div class="screen-tools">
+        <button onclick="speak('버튼을 누르면 음성으로 안내해드립니다.')">🔊<br>음성안내</button>
+        <button onclick="toggleLarge()">A<br>글자크기</button>
+        <button onclick="showStaff()">♙<br>직원호출</button>
+        <button onclick="showCart()">🛒<br>장바구니</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="height">
+    <h3>↕ 화면 높이 조절</h3>
+    <input class="range" id="heightRange" type="range" min="70" max="110" value="90" oninput="changeHeight(this.value)">
+    <div class="height-value"><span id="heightValue">90</span> cm</div>
+    <p id="heightText">중간 높이 — 일반 사용자에게 적합</p>
+  </div>
+
+  <div class="wide-space">
+    <strong>♿ 넓은 이용 공간</strong><br>
+    휠체어·유모차 사용자도 편하게 접근할 수 있도록 전면에 넓은 공간을 확보한 설계입니다.
+  </div>
+</section>
+
+<section class="info">
+  <h2>주요 기능</h2>
+  <div class="features">
+    <article class="feature"><div class="icon">🔊</div><h3>음성 안내</h3><p>버튼을 누르면 메뉴와 화면 내용을 음성으로 안내합니다.</p></article>
+    <article class="feature"><div class="icon">A</div><h3>큰 글씨 모드</h3><p>글씨 크기를 크게 조절하여 읽기 쉽게 합니다.</p></article>
+    <article class="feature"><div class="icon">◐</div><h3>고대비 화면</h3><p>배경과 글자의 대비를 높여 화면을 쉽게 구분합니다.</p></article>
+    <article class="feature"><div class="icon">↕</div><h3>높이 조절</h3><p>70~110cm 범위에서 화면 높이를 조절할 수 있습니다.</p></article>
+    <article class="feature"><div class="icon">♿</div><h3>넓은 이용 공간</h3><p>휠체어와 유모차가 접근할 수 있는 공간을 고려했습니다.</p></article>
+    <article class="feature"><div class="icon">●</div><h3>직원 호출 버튼</h3><p>도움이 필요할 때 화면에서 바로 직원을 호출합니다.</p></article>
+  </div>
+
+  <div class="preview">
+    <h3>실제 사용 화면</h3>
+    <p>① 메뉴 선택 → ② 메뉴 확인 → ③ 주문 확인 → ④ 결제</p>
+    <div class="action-row">
+      <button class="staff" onclick="showStaff()">직원 호출</button>
+      <button class="cart" onclick="showCart()">주문 확인</button>
+    </div>
+  </div>
+</section>
+</div>
+</div>
+
+<div class="modal" id="modal">
+ <div class="modalbox">
+   <h2 id="modalTitle"></h2><div id="modalContent"></div>
+   <button onclick="closeModal()">닫기</button>
+ </div>
+</div>
+
+<script>
+let cart=[];
+function speak(text){
+  document.getElementById('instruction').textContent=text;
+  if('speechSynthesis' in window){
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text); u.lang='ko-KR'; u.rate=.9;
+    speechSynthesis.speak(u);
+  }
+}
+function toggleLarge(){
+  document.getElementById('kiosk').classList.toggle('large');
+  speak(document.getElementById('kiosk').classList.contains('large')?'큰 글씨 모드를 켰습니다.':'큰 글씨 모드를 껐습니다.');
+}
+function toggleContrast(){
+  document.body.classList.toggle('highcontrast');
+  speak(document.body.classList.contains('highcontrast')?'고대비 모드를 켰습니다.':'고대비 모드를 껐습니다.');
+}
+function changeHeight(v){
+  document.getElementById('heightValue').textContent=v;
+  let text=v<82?'낮은 높이 — 어린이·휠체어 사용자에게 적합':v>98?'높은 높이 — 키가 큰 사용자에게 적합':'중간 높이 — 일반 사용자에게 적합';
+  document.getElementById('heightText').textContent=text;
+}
+function openMenu(category){
+  let items={
+    '햄버거':['불고기 버거','치즈 버거','더블 버거'],
+    '음료':['콜라','아메리카노','아이스티'],
+    '사이드':['감자튀김','치즈스틱','샐러드'],
+    '추천 메뉴':['불고기 버거 세트','치즈 버거 세트']
+  }[category];
+  let html='<div class="grid">';
+  items.forEach((x,i)=>html+=`<button onclick="add('${x}',${i+1}000)">${x}<br><small>${(i+1).toLocaleString()}000원</small></button>`);
+  html+='</div>';
+  openModal(category+'를 선택해주세요.',html);
+  speak(category+' 메뉴를 보여드립니다.');
+}
+function add(name,price){cart.push({name,price});document.getElementById('instruction').textContent=name+'을(를) 장바구니에 담았습니다.';closeModal();speak(name+'을(를) 장바구니에 담았습니다.');}
+function showStaff(){openModal('직원 호출','<p>도움 요청이 접수되었습니다.<br>직원이 곧 도와드리겠습니다.</p>');speak('직원을 호출했습니다. 잠시만 기다려주세요.');}
+function showCart(){
+  if(!cart.length){openModal('장바구니','<p>아직 담은 메뉴가 없습니다.</p>');return}
+  let total=0,html='<div style="text-align:left;font-size:20px">';
+  cart.forEach(x=>{total+=x.price;html+=`<p>• ${x.name} — ${x.price.toLocaleString()}원</p>`});
+  html+=`</div><h3>총 ${total.toLocaleString()}원</h3><button onclick="pay()">주문하기</button>`;
+  openModal('주문 내역',html);
+}
+function pay(){openModal('주문 완료','<p>주문 확인 화면입니다.<br>실제 결제 기능은 연결되지 않은 시제품입니다.</p>');speak('주문 확인 화면입니다.');}
+function openModal(t,c){document.getElementById('modalTitle').textContent=t;document.getElementById('modalContent').innerHTML=c;document.getElementById('modal').style.display='flex'}
+function closeModal(){document.getElementById('modal').style.display='none'}
+</script>
+</body>
+</html>
